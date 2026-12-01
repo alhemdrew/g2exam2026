@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sequence Quest: Grade 2 Challenge Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #facc15;
+      --gold-dark: #ca8a04;
+      --green: #22c55e;
+      --green-dark: #15803d;
+      --blue: #3b82f6;
+      --blue-dark: #1d4ed8;
+      --coral: #fb7185;
+      --coral-dark: #e11d48;
+      --purple: #8b5cf6;
+      --purple-dark: #6d28d9;
+      --slate: #64748b;
+      --slate-dark: #334155;
+      --panel: rgba(255, 255, 255, 0.96);
+      --text: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Nunito', sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #1d4ed8 0%, #0ea5e9 52%, #a7f3d0 100%);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .game-font {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.3px;
+    }
+
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      animation: drift 46s linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .c1 { width: 130px; height: 42px; top: 9%; left: -160px; }
+    .c1::before { width: 58px; height: 58px; top: -26px; left: 20px; }
+    .c1::after { width: 44px; height: 44px; top: -18px; left: 66px; }
+
+    .c2 { width: 165px; height: 50px; top: 22%; left: -200px; animation-duration: 60s; animation-delay: -20s; opacity: 0.72; }
+    .c2::before { width: 72px; height: 72px; top: -34px; left: 26px; }
+    .c2::after { width: 52px; height: 52px; top: -20px; left: 86px; }
+
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 260px)); }
+    }
+
+    #app {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 16px 28px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top HUD */
+    .topbar {
+      background: var(--panel);
+      border: 3px solid #fff;
+      border-radius: 22px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+      margin-bottom: 14px;
+    }
+
+    .hud-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.96rem;
+      border: 2px solid transparent;
+    }
+    .pill-student { background: #e0e7ff; border-color: #818cf8; color: #312e81; }
+    .pill-score { background: #fef9c3; border-color: #facc15; color: #854d0e; }
+    .pill-timer { background: #dcfce7; border-color: #22c55e; color: #14532d; }
+    .pill-timer.urgent { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+
+    /* Buttons */
+    .btn {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 1.05rem;
+      border: none;
+      border-radius: 16px;
+      padding: 11px 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #fff;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.05); }
+    .btn:active:not(:disabled) { transform: translateY(3px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-green { background: var(--green); box-shadow: 0 5px 0 var(--green-dark); }
+    .btn-blue { background: var(--blue); box-shadow: 0 5px 0 var(--blue-dark); }
+    .btn-coral { background: var(--coral); box-shadow: 0 5px 0 var(--coral-dark); }
+    .btn-purple { background: var(--purple); box-shadow: 0 5px 0 var(--purple-dark); }
+    .btn-gold { background: var(--gold); color: #1e293b; box-shadow: 0 5px 0 var(--gold-dark); }
+    .btn-slate { background: var(--slate); box-shadow: 0 5px 0 var(--slate-dark); }
+    .btn-lg { padding: 15px 28px; font-size: 1.25rem; border-radius: 20px; }
+    .btn-sm { padding: 8px 14px; font-size: 0.92rem; border-radius: 13px; }
+
+    .screen { display: none; flex: 1; animation: popFade 0.25s ease; }
+    .screen.active { display: flex; flex-direction: column; }
+    @keyframes popFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-box {
+      background: var(--panel);
+      border: 4px solid #fff;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+    }
+
+    /* Name Entry Card */
+    .name-card {
+      max-width: 540px;
+      width: 100%;
+      margin: auto;
+      text-align: center;
+    }
+    .name-input {
+      width: 100%;
+      padding: 15px 18px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 800;
+      border-radius: 16px;
+      border: 3px solid #93c5fd;
+      outline: none;
+      text-align: center;
+      margin: 14px 0;
+    }
+    .name-input:focus { border-color: #2563eb; background: #eff6ff; }
+
+    /* Task Cards Grid on Map */
+    .tasks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .task-tile {
+      background: #fff;
+      border: 3px solid #e2e8f0;
+      border-bottom-width: 6px;
+      border-radius: 22px;
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .task-tile.done {
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+
+    /* Task Workspace */
+    .task-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+    @media (max-width: 860px) {
+      .task-layout { grid-template-columns: 1fr; }
+    }
+
+    .stage-box {
+      border-radius: 20px;
+      min-height: 270px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid #fff;
+      position: relative;
+    }
+    .bg-sun { background: linear-gradient(180deg, #bae6fd 0%, #fef08a 100%); }
+    .bg-lab { background: linear-gradient(180deg, #1e1b4b 0%, #3730a3 100%); }
+    .bg-garden { background: linear-gradient(180deg, #e0f2fe 0%, #86efac 100%); }
+
+    /* Grid for Robot Tasks */
+    .mini-grid {
+      display: grid;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.35);
+      padding: 10px;
+      border-radius: 18px;
+    }
+    .mini-cell {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 -3px 0 rgba(148, 163, 184, 0.4);
+    }
+    @media (max-width: 480px) {
+      .mini-cell { width: 46px; height: 46px; }
+    }
+    .mini-cell.wall { background: #475569; }
+    .mini-cell.puddle { background: #bae6fd; border: 2px dashed #0284c7; }
+    .mini-cell.goal { background: #dcfce7; border: 3px solid #22c55e; }
+
+    /* Step Chips & Slots */
+    .chips-area, .slots-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 96px;
+      padding: 10px;
+      border-radius: 16px;
+    }
+    .chips-area { background: #f1f5f9; border: 2px dashed #94a3b8; }
+    .slots-area { background: #eff6ff; border: 3px solid #3b82f6; min-height: 118px; }
+
+    .step-chip {
+      background: #fff;
+      border: 3px solid #cbd5e1;
+      border-bottom-width: 5px;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #1e293b;
+    }
+    .step-chip:hover { border-color: #2563eb; transform: translateY(-2px); }
+    .step-chip.active { background: #fef08a; border-color: #eab308; transform: scale(1.04); }
+
+    .cmd-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.94rem;
+      padding: 10px 13px;
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+    }
+    .cmd-btn:active { transform: translateY(3px); }
+    .c-FWD { background: #2563eb; }
+    .c-LFT { background: #f59e0b; color: #1e293b; }
+    .c-RGT { background: #ec4899; }
+    .c-JMP { background: #10b981; }
+
+    .tape-box {
+      background: #0f172a;
+      border: 3px solid #38bdf8;
+      border-radius: 16px;
+      padding: 10px;
+      min-height: 115px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-content: flex-start;
+    }
+    .tape-item {
+      background: #3b82f6;
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.88rem;
+      padding: 7px 10px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tape-item.c-LFT { background: #f59e0b; color: #1e293b; }
+    .tape-item.c-RGT { background: #ec4899; }
+    .tape-item.c-JMP { background: #10b981; }
+    .tape-item.active { outline: 3px solid #facc15; transform: scale(1.06); }
+    .tape-item button {
+      background: rgba(0, 0, 0, 0.3);
+      border: none;
+      color: #fff;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .msg-banner {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 1rem;
+      display: none;
+    }
+    .msg-banner.show { display: block; }
+    .msg-warn { background: #fff7ed; border: 3px solid #fb923c; color: #9a3412; }
+    .msg-ok { background: #f0fdf4; border: 3px solid #22c55e; color: #14532d; }
+
+    /* Final Score Sheet */
+    .records-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .records-table th {
+      background: #1e3a8a;
+      color: #fff;
+      padding: 10px 12px;
+      text-align: left;
+      font-family: 'Fredoka', sans-serif;
+    }
+    .records-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-decor">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+  </div>
+
+  <div id="app">
+    <!-- TOP BAR WITH STUDENT NAME, SCORE / 20, AND 10-MINUTE TIMER -->
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="goToTaskHub()">
+        <div id="top-bot"></div>
+        <div>
+          <div class="game-font" style="font-size:1.25rem; color:#1e3a8a; line-height:1.1;">SEQUENCE QUEST</div>
+          <div style="font-size:0.75rem; font-weight:800; color:#0284c7;">Grade 2 Challenge Edition</div>
+        </div>
+      </div>
+
+      <div class="hud-pills">
+        <div class="pill pill-student">Name: <span id="hud-name">—</span></div>
+        <div class="pill pill-score">Score: <span id="hud-score">0</span> / 20</div>
+        <div class="pill pill-timer" id="hud-timer">Time: 10:00</div>
+        <button class="btn btn-sm" style="background:#0d9488; box-shadow:0 4px 0 #115e59;" id="btn-sound" onclick="toggleSound()">Voice &amp; Sound: ON</button>
+        <button class="btn btn-gold btn-sm" onclick="openFinalScoreScreen()">Score &amp; Download</button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: ENTER STUDENT NAME BEFORE GAME BEGINS -->
+    <section id="screen-name" class="screen active">
+      <div class="card-box name-card">
+        <div id="hero-bot" style="margin-bottom:8px;"></div>
+        <h1 class="game-font" style="font-size:2rem; color:#1e3a8a; margin:4px 0;">Sequence Quest Challenge!</h1>
+        <p style="font-weight:800; color:#475569; font-size:1.05rem; margin:6px 0 12px;">
+          Enter your full name to begin! You have <b>10 minutes</b> to solve <b>5 sequencing challenges</b> (4 points each = <b>20 points</b>).
+        </p>
+
+        <input type="text" id="student-name-input" class="name-input" placeholder="Type your full name here..." maxlength="50" />
+        <div id="name-error" style="color:#dc2626; font-weight:900; font-size:0.95rem; min-height:22px; margin-bottom:8px;"></div>
+
+        <button class="btn btn-green btn-lg" style="width:100%;" onclick="beginStudentGame()">
+          Start 10-Minute Challenge!
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: 5 GRADE-2 TASKS HUB -->
+    <section id="screen-hub" class="screen">
+      <div class="card-box" style="margin-bottom:14px; padding:16px 22px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <div>
+          <h2 class="game-font" style="margin:0; font-size:1.55rem; color:#1e3a8a;">
+            Welcome, <span id="hub-student-name">Explorer</span>! Choose a Task:
+          </h2>
+          <div style="font-weight:800; color:#475569; font-size:0.95rem;">
+            Solve each task on your own to earn <b>4 points</b>. Complete all 5 tasks for <b>20 points</b>!
+          </div>
+        </div>
+        <button class="btn btn-blue" onclick="openFinalScoreScreen()">
+          Finish &amp; Download Score
+        </button>
+      </div>
+
+      <div class="tasks-grid" id="tasks-hub-grid"></div>
+    </section>
+
+    <!-- SCREEN 3: ACTIVE TASK PLAY SCREEN -->
+    <section id="screen-task" class="screen">
+      <div class="card-box" style="padding:14px 20px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div style="flex:1; min-width:240px;">
+          <div class="game-font" style="font-size:1.35rem; color:#1e3a8a;" id="task-title">Task 1</div>
+          <div style="font-weight:800; color:#334155; font-size:0.98rem;" id="task-instruction">Instruction</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-purple btn-sm" onclick="readTaskAloud()">Read Question</button>
+          <button class="btn btn-slate btn-sm" onclick="clearCurrentTask()">Reset Task</button>
+          <button class="btn btn-blue btn-sm" onclick="goToTaskHub()">All Tasks</button>
+        </div>
+      </div>
+
+      <div class="task-layout">
+        <div class="card-box" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="game-font" style="font-size:1.1rem; color:#0f172a; margin-bottom:8px;">Adventure Stage</div>
+            <div class="stage-box" id="task-stage"></div>
+          </div>
+          <div class="msg-banner" id="task-feedback"></div>
+        </div>
+
+        <div class="card-box" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div id="task-builder"></div>
+          <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+            <button class="btn btn-green btn-lg" style="flex:1;" onclick="runCurrentTask()">
+              RUN &amp; CHECK (+4)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: FINAL SCORE OVER 20 & IMAGE DOWNLOAD -->
+    <section id="screen-final" class="screen">
+      <div class="card-box" style="text-align:center; max-width:860px; margin:0 auto; width:100%;">
+        <div id="final-bot" style="margin-bottom:6px;"></div>
+        <h1 class="game-font" style="font-size:2.1rem; color:#1e3a8a; margin:4px 0;">
+          Well Done, <span id="final-student-name">Explorer</span>!
+        </h1>
+        <p style="font-weight:800; color:#475569; margin:0 0 16px;" id="final-status-note"></p>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:20px;">
+          <div style="background:#fef9c3; border:3px solid #facc15; border-radius:18px; padding:14px;">
+            <div style="font-size:0.82rem; font-weight:900; color:#854d0e;">FINAL SCORE</div>
+            <div class="game-font" style="font-size:2rem; color:#713f12;"><span id="final-score">0</span> / 20</div>
+          </div>
+          <div style="background:#dcfce7; border:3px solid #22c55e; border-radius:18px; padding:14px;">
+            <div style="font-size:0.82rem; font-weight:900; color:#15803d;">TASKS COMPLETED</div>
+            <div class="game-font" style="font-size:2rem; color:#14532d;"><span id="final-tasks-done">0</span> / 5</div>
+          </div>
+          <div style="background:#e0f2fe; border:3px solid #0284c7; border-radius:18px; padding:14px;">
+            <div style="font-size:0.82rem; font-weight:900; color:#0369a1;">TIME USED</div>
+            <div class="game-font" style="font-size:2rem; color:#0c4a6e;" id="final-time-used">00:00</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:22px;">
+          <button class="btn btn-green btn-lg" onclick="downloadScoreImage()">
+            Download Score Image (PNG)
+          </button>
+          <button class="btn btn-blue" onclick="goToTaskHub()">
+            Back to Tasks
+          </button>
+          <button class="btn btn-coral" onclick="startNewStudent()">
+            Next Student
+          </button>
+        </div>
+
+        <h3 class="game-font" style="text-align:left; color:#1e3a8a; margin:12px 0 4px;">
+          Saved Class Score Records (Score out of 20)
+        </h3>
+        <div style="overflow-x:auto;">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>Full Name</th>
+                <th>Tasks Completed</th>
+                <th>Score</th>
+                <th>Time Used</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. ROBOT & VOICE READER (Reads questions aloud without giving answers)
+       ========================================================================= */
+    function botSVG(size = 56, dir = 1) {
+      const rot = [270, 0, 90, 180][dir] || 0;
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100" style="transform: rotate(${rot}deg); transition: transform 0.3s ease;">
+          <polygon points="96,50 80,38 80,62" fill="#facc15" stroke="#854d0e" stroke-width="3"/>
+          <rect x="20" y="22" width="58" height="56" rx="18" fill="#3b82f6" stroke="#1e293b" stroke-width="4"/>
+          <rect x="44" y="30" width="24" height="40" rx="10" fill="#0f172a"/>
+          <circle cx="57" cy="41" r="5" fill="#38bdf8"/>
+          <circle cx="57" cy="59" r="5" fill="#38bdf8"/>
+        </svg>
+      `;
+    }
+
+    function starSVG(size = 40) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="#facc15" stroke="#ca8a04" stroke-width="2">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+      `;
+    }
+
+    function waterSVG(size = 36) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 60 60">
+          <circle cx="30" cy="30" r="22" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/>
+          <path d="M16 28 Q23 22 30 28 T44 28" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M18 37 Q24 31 30 37 T42 37" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    let soundOn = true;
+    let audioCtx = null;
+
+    function speakText(text) {
+      if (!soundOn) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.rate = 0.94;
+          utter.pitch = 1.1;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+    }
+
+    function readTaskAloud() {
+      if (!currentTask) return;
+      if (currentTask.type === 'order') {
+        const choices = remainingOrderSteps.map(s => s.label).join('. ');
+        speakText(`${currentTask.title}. ${currentTask.instruction} Available cards: ${choices}`);
+      } else {
+        speakText(`${currentTask.title}. ${currentTask.instruction}`);
+      }
+    }
+
+    function beep(freq, dur = 0.14) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.value = 0.12;
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('btn-sound').textContent = soundOn ? 'Voice & Sound: ON' : 'Voice & Sound: OFF';
+      if (!soundOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (soundOn) beep(620, 0.1);
+    }
+
+    /* =========================================================================
+       2. 5 MORE CHALLENGING GRADE-2 TASKS (4 Points Each = 20 Points Total)
+          - No numbered labels on cards
+          - No step-by-step solutions in instructions
+          - No hints revealing which step goes where
+       ========================================================================= */
+    const TASKS = [
+      {
+        id: 1,
+        title: 'Task 1: Morning Routine',
+        shortDesc: 'Order 4 morning steps.',
+        bgClass: 'bg-sun',
+        type: 'order',
+        instruction: 'Arrange the 4 morning actions in the correct logical order from first to last.',
+        steps: [
+          { id: 'wake', label: 'Wake up from bed', order: 1 },
+          { id: 'brush', label: 'Brush teeth with toothpaste', order: 2 },
+          { id: 'uniform', label: 'Put on school uniform', order: 3 },
+          { id: 'bag', label: 'Carry school bag outside', order: 4 }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Task 2: Around the Wall',
+        shortDesc: 'Guide BOLT around a wall to the star.',
+        bgClass: 'bg-lab',
+        type: 'grid',
+        instruction: 'Program BOLT to reach the gold star without hitting any grey walls.',
+        rows: 4, cols: 4,
+        start: { r: 3, c: 0, dir: 1 },
+        goal: { r: 1, c: 2 },
+        walls: [[3, 1], [2, 1], [1, 3]],
+        puddles: [],
+        maxBlocks: 8
+      },
+      {
+        id: 3,
+        title: 'Task 3: Planting & Watering',
+        shortDesc: 'Order 4 gardening steps.',
+        bgClass: 'bg-garden',
+        type: 'order',
+        instruction: 'Put the 4 gardening steps in the right order so the seed can grow.',
+        steps: [
+          { id: 'dig', label: 'Dig a small hole in the soil', order: 1 },
+          { id: 'seed', label: 'Place the seed inside the hole', order: 2 },
+          { id: 'cover', label: 'Cover the seed with soil', order: 3 },
+          { id: 'water', label: 'Pour water onto the soil', order: 4 }
+        ]
+      },
+      {
+        id: 4,
+        title: 'Task 4: Puddle Jump Maze',
+        shortDesc: 'Turn and jump over water to the star.',
+        bgClass: 'bg-lab',
+        type: 'grid',
+        instruction: 'Guide BOLT to the gold star. Use JUMP to leap onto a blue water tile safely!',
+        rows: 4, cols: 4,
+        start: { r: 3, c: 0, dir: 0 },
+        goal: { r: 0, c: 3 },
+        walls: [[1, 0], [1, 1], [3, 2]],
+        puddles: [[2, 2]],
+        maxBlocks: 10
+      },
+      {
+        id: 5,
+        title: 'Task 5: Making a Sandwich',
+        shortDesc: 'Order 5 sandwich-making steps.',
+        bgClass: 'bg-sun',
+        type: 'order',
+        instruction: 'Arrange all 5 steps in the exact order to make a cheese sandwich.',
+        steps: [
+          { id: 'wash', label: 'Wash hands clean', order: 1 },
+          { id: 'plate', label: 'Place two slices of bread on a plate', order: 2 },
+          { id: 'butter', label: 'Spread butter on the bread', order: 3 },
+          { id: 'cheese', label: 'Put a slice of cheese on top', order: 4 },
+          { id: 'close', label: 'Cover with the second slice of bread', order: 5 }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       3. STATE, 10-MINUTE TIMER & LOCAL STORAGE RECORDS
+       ========================================================================= */
+    const TOTAL_SECONDS = 10 * 60;
+    const RECORDS_KEY = 'sq_grade2_challenge_records_v1';
+
+    let studentName = '';
+    let completedTaskIds = [];
+    let score = 0;
+    let secondsLeft = TOTAL_SECONDS;
+    let timerInterval = null;
+    let examFinished = false;
+    let sessionTag = Date.now();
+
+    let currentTask = null;
+    let pickedOrderSteps = [];
+    let remainingOrderSteps = [];
+    let tapeCmds = [];
+    let isAnimating = false;
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(RECORDS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveStudentRecord() {
+      if (!studentName) return;
+      const records = loadRecords();
+      const timeUsed = TOTAL_SECONDS - secondsLeft;
+      const entry = {
+        fullName: studentName,
+        tasksCompleted: completedTaskIds.length,
+        totalTasks: TASKS.length,
+        score: score,
+        maxScore: 20,
+        timeUsedFormatted: formatMMSS(timeUsed),
+        dateText: new Date().toLocaleString()
+      };
+      const idx = records.findIndex(r => r.fullName.toLowerCase() === studentName.toLowerCase() && r._sessionTag === sessionTag);
+      if (idx >= 0) {
+        records[idx] = { ...entry, _sessionTag: sessionTag };
+      } else {
+        records.unshift({ ...entry, _sessionTag: sessionTag });
+      }
+      localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-name').textContent = studentName || '—';
+      document.getElementById('hud-score').textContent = score;
+      const timerEl = document.getElementById('hud-timer');
+      timerEl.textContent = `Time: ${formatMMSS(secondsLeft)}`;
+      timerEl.classList.toggle('urgent', secondsLeft <= 60);
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function beginStudentGame() {
+      const input = document.getElementById('student-name-input');
+      const cleaned = input.value.trim().replace(/\s+/g, ' ');
+      if (!cleaned) {
+        document.getElementById('name-error').textContent = 'Please type your full name first!';
+        beep(260, 0.2);
+        return;
+      }
+
+      studentName = cleaned;
+      sessionTag = Date.now();
+      completedTaskIds = [];
+      score = 0;
+      secondsLeft = TOTAL_SECONDS;
+      examFinished = false;
+      document.getElementById('name-error').textContent = '';
+
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (examFinished) return;
+        secondsLeft = Math.max(0, secondsLeft - 1);
+        updateHUD();
+        saveStudentRecord();
+        if (secondsLeft <= 0) {
+          clearInterval(timerInterval);
+          examFinished = true;
+          saveStudentRecord();
+          speakText(`Time is up, ${studentName}. Your score is ${score} out of 20.`);
+          openFinalScoreScreen();
+        }
+      }, 1000);
+
+      updateHUD();
+      saveStudentRecord();
+      speakText(`Welcome ${studentName}. Choose a task to begin.`);
+      goToTaskHub();
+    }
+
+    function goToTaskHub() {
+      if (!studentName) {
+        showScreen('screen-name');
+        return;
+      }
+      isAnimating = false;
+      document.getElementById('hub-student-name').textContent = studentName;
+      renderTaskHub();
+      showScreen('screen-hub');
+    }
+
+    function renderTaskHub() {
+      const grid = document.getElementById('tasks-hub-grid');
+      grid.innerHTML = '';
+      TASKS.forEach(t => {
+        const done = completedTaskIds.includes(t.id);
+        const div = document.createElement('div');
+        div.className = `task-tile ${done ? 'done' : ''}`;
+        div.innerHTML = `
+          <div>
+            <div class="game-font" style="font-size:1.15rem; color:#1e3a8a;">${t.title}</div>
+            <div style="font-size:0.88rem; font-weight:700; color:#475569; margin:4px 0;">${t.shortDesc}</div>
+            <div style="font-weight:900; font-size:0.9rem; color:${done ? '#15803d' : '#d97706'};">
+              ${done ? 'Completed (+4)' : '4 Points'}
+            </div>
+          </div>
+          <button class="btn ${done ? 'btn-slate' : 'btn-green'} btn-sm" onclick="openTask(${t.id})">
+            ${done ? 'Replay Task' : 'Open Task'}
+          </button>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    /* =========================================================================
+       4. TASK PLAY & AUTO-SCORING (No hints, no answer leaks)
+       ========================================================================= */
+    function shuffleNonSolved(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      if (copy.every((item, idx) => item.order === idx + 1) && copy.length > 1) {
+        [copy[0], copy[1]] = [copy[1], copy[0]];
+      }
+      return copy;
+    }
+
+    function openTask(taskId) {
+      isAnimating = false;
+      currentTask = TASKS.find(t => t.id === taskId);
+      document.getElementById('task-title').textContent = currentTask.title;
+      document.getElementById('task-instruction').textContent = currentTask.instruction;
+      hideBanner();
+
+      if (currentTask.type === 'order') {
+        remainingOrderSteps = shuffleNonSolved(currentTask.steps);
+        pickedOrderSteps = [];
+        renderOrderBuilder();
+        renderOrderStage();
+      } else {
+        tapeCmds = [];
+        renderGridBuilder();
+        renderGridStage(currentTask.start);
+      }
+
+      readTaskAloud();
+      showScreen('screen-task');
+    }
+
+    function clearCurrentTask() {
+      if (!currentTask || isAnimating) return;
+      openTask(currentTask.id);
+    }
+
+    function showBanner(msg, ok = false) {
+      const el = document.getElementById('task-feedback');
+      el.className = `msg-banner show ${ok ? 'msg-ok' : 'msg-warn'}`;
+      el.textContent = msg;
+    }
+
+    function hideBanner() {
+      const el = document.getElementById('task-feedback');
+      el.className = 'msg-banner';
+      el.textContent = '';
+    }
+
+    /* --- Order Tasks (Tasks 1, 3, 5) --- */
+    function renderOrderStage(activeStepText = '') {
+      const stage = document.getElementById('task-stage');
+      stage.className = `stage-box ${currentTask.bgClass}`;
+      stage.innerHTML = `
+        <div style="background:#fff; padding:18px 22px; border-radius:20px; text-align:center; box-shadow:0 6px 16px rgba(0,0,0,0.12); max-width:360px;">
+          <div style="margin-bottom:8px;">${botSVG(64, 1)}</div>
+          <div class="game-font" style="font-size:1.15rem; color:#1e3a8a;">
+            ${activeStepText || `Arrange all ${currentTask.steps.length} steps in order, then press Run & Check.`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOrderBuilder() {
+      const box = document.getElementById('task-builder');
+      box.innerHTML = `
+        <div style="font-weight:900; color:#475569; margin-bottom:6px;">Mixed-Up Cards (Tap to place in your sequence):</div>
+        <div class="chips-area" id="rem-steps"></div>
+        <div style="font-weight:900; color:#1d4ed8; margin:12px 0 6px;">Your Sequence (Tap a card to move it back):</div>
+        <div class="slots-area" id="picked-steps"></div>
+      `;
+
+      const remEl = document.getElementById('rem-steps');
+      remainingOrderSteps.forEach((st, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'step-chip';
+        btn.textContent = st.label;
+        btn.onclick = () => {
+          if (isAnimating) return;
+          beep(560, 0.09);
+          speakText(st.label);
+          pickedOrderSteps.push(remainingOrderSteps.splice(idx, 1)[0]);
+          renderOrderBuilder();
+        };
+        remEl.appendChild(btn);
+      });
+
+      const pickEl = document.getElementById('picked-steps');
+      pickedOrderSteps.forEach((st, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'step-chip active';
+        btn.textContent = `Step ${idx + 1}: ${st.label}`;
+        btn.onclick = () => {
+          if (isAnimating) return;
+          beep(440, 0.09);
+          remainingOrderSteps.push(pickedOrderSteps.splice(idx, 1)[0]);
+          renderOrderBuilder();
+        };
+        pickEl.appendChild(btn);
+      });
+    }
+
+    /* --- Grid Robot Tasks (Tasks 2 & 4) --- */
+    function renderGridStage(botPos) {
+      const stage = document.getElementById('task-stage');
+      stage.className = `stage-box ${currentTask.bgClass}`;
+      let cells = '';
+      for (let r = 0; r < currentTask.rows; r++) {
+        for (let c = 0; c < currentTask.cols; c++) {
+          const isWall = currentTask.walls.some(w => w[0] === r && w[1] === c);
+          const isPuddle = (currentTask.puddles || []).some(p => p[0] === r && p[1] === c);
+          const isGoal = currentTask.goal.r === r && currentTask.goal.c === c;
+          const isBot = botPos.r === r && botPos.c === c;
+
+          let cls = 'mini-cell';
+          if (isWall) cls += ' wall';
+          else if (isPuddle) cls += ' puddle';
+          else if (isGoal) cls += ' goal';
+
+          let content = '';
+          if (isBot) content = botSVG(44, botPos.dir);
+          else if (isWall) content = '<div style="width:28px;height:28px;border-radius:6px;background:#94a3b8;"></div>';
+          else if (isPuddle) content = waterSVG(34);
+          else if (isGoal) content = starSVG(36);
+
+          cells += `<div class="${cls}">${content}</div>`;
+        }
+      }
+      stage.innerHTML = `<div class="mini-grid" style="grid-template-columns: repeat(${currentTask.cols}, 1fr);">${cells}</div>`;
+    }
+
+    function renderGridBuilder(activeIdx = -1) {
+      const box = document.getElementById('task-builder');
+      box.innerHTML = `
+        <div style="font-weight:900; color:#475569; margin-bottom:8px;">Command Blocks (Max ${currentTask.maxBlocks}):</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button type="button" class="cmd-btn c-FWD" onclick="addGridCmd('FWD')">MOVE FORWARD</button>
+          <button type="button" class="cmd-btn c-LFT" onclick="addGridCmd('LFT')">TURN LEFT</button>
+          <button type="button" class="cmd-btn c-RGT" onclick="addGridCmd('RGT')">TURN RIGHT</button>
+          <button type="button" class="cmd-btn c-JMP" onclick="addGridCmd('JMP')">JUMP</button>
+        </div>
+        <div style="font-weight:900; color:#1d4ed8; margin-bottom:6px;">BOLT's Program (${tapeCmds.length} / ${currentTask.maxBlocks}):</div>
+        <div class="tape-box" id="grid-tape"></div>
+      `;
+
+      const tape = document.getElementById('grid-tape');
+      tapeCmds.forEach((cmd, idx) => {
+        const label =
+          cmd === 'FWD' ? 'MOVE FORWARD' :
+          cmd === 'LFT' ? 'TURN LEFT' :
+          cmd === 'RGT' ? 'TURN RIGHT' : 'JUMP';
+        const div = document.createElement('div');
+        div.className = `tape-item c-${cmd} ${idx === activeIdx ? 'active' : ''}`;
+        div.innerHTML = `<span>${idx + 1}. ${label}</span><button onclick="removeGridCmd(${idx})">x</button>`;
+        tape.appendChild(div);
+      });
+    }
+
+    function addGridCmd(cmd) {
+      if (isAnimating) return;
+      if (tapeCmds.length >= currentTask.maxBlocks) {
+        beep(260, 0.18);
+        showBanner(`Maximum ${currentTask.maxBlocks} blocks allowed for this challenge.`, false);
+        return;
+      }
+      beep(580, 0.09);
+      tapeCmds.push(cmd);
+      renderGridBuilder();
+    }
+
+    function removeGridCmd(idx) {
+      if (isAnimating) return;
+      beep(420, 0.09);
+      tapeCmds.splice(idx, 1);
+      renderGridBuilder();
+    }
+
+    function runCurrentTask() {
+      if (isAnimating || examFinished) return;
+      hideBanner();
+
+      if (currentTask.type === 'order') {
+        if (pickedOrderSteps.length < currentTask.steps.length) {
+          beep(280, 0.2);
+          const msg = `Place all ${currentTask.steps.length} cards in your sequence before checking.`;
+          showBanner(msg, false);
+          speakText(msg);
+          return;
+        }
+        isAnimating = true;
+        let i = 0;
+        const playNext = () => {
+          if (i >= pickedOrderSteps.length) {
+            isAnimating = false;
+            const exact = pickedOrderSteps.every((st, idx) => st.order === idx + 1);
+            if (exact) {
+              awardTaskPoints();
+            } else {
+              beep(280, 0.22);
+              const msg = 'Not quite right. Check the order of your steps and try again.';
+              showBanner(msg, false);
+              speakText(msg);
+            }
+            return;
+          }
+          beep(520 + i * 70, 0.12);
+          renderOrderStage(`Step ${i + 1}: ${pickedOrderSteps[i].label}`);
+          i++;
+          setTimeout(playNext, 600);
+        };
+        playNext();
+      } else {
+        if (tapeCmds.length === 0) {
+          beep(280, 0.2);
+          const msg = 'Add command blocks for BOLT first.';
+          showBanner(msg, false);
+          speakText(msg);
+          return;
+        }
+        isAnimating = true;
+        let pos = { ...currentTask.start };
+        let idx = 0;
+        let crashed = false;
+        const deltas = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+
+        const stepBot = () => {
+          if (crashed || idx >= tapeCmds.length) {
+            isAnimating = false;
+            const reached = !crashed && pos.r === currentTask.goal.r && pos.c === currentTask.goal.c;
+            if (reached) {
+              awardTaskPoints();
+            } else {
+              beep(280, 0.22);
+              const msg = 'BOLT did not reach the star safely. Review your commands and try again.';
+              showBanner(msg, false);
+              speakText(msg);
+              renderGridStage(currentTask.start);
+            }
+            return;
+          }
+
+          renderGridBuilder(idx);
+          const cmd = tapeCmds[idx];
+          if (cmd === 'LFT') {
+            pos.dir = (pos.dir + 3) % 4;
+            beep(600, 0.1);
+          } else if (cmd === 'RGT') {
+            pos.dir = (pos.dir + 1) % 4;
+            beep(640, 0.1);
+          } else {
+            const [dr, dc] = deltas[pos.dir];
+            const nr = pos.r + dr;
+            const nc = pos.c + dc;
+            const outOfBounds = nr < 0 || nr >= currentTask.rows || nc < 0 || nc >= currentTask.cols;
+            const hitWall = currentTask.walls.some(w => w[0] === nr && w[1] === nc);
+            const hitPuddle = (currentTask.puddles || []).some(p => p[0] === nr && p[1] === nc);
+
+            if (outOfBounds || hitWall || (hitPuddle && cmd !== 'JMP')) {
+              crashed = true;
+              beep(240, 0.22);
+            } else {
+              pos.r = nr;
+              pos.c = nc;
+              beep(cmd === 'JMP' ? 720 : 480, 0.12);
+            }
+          }
+          renderGridStage(pos);
+          idx++;
+          setTimeout(stepBot, 500);
+        };
+        stepBot();
+      }
+    }
+
+    function awardTaskPoints() {
+      if (!completedTaskIds.includes(currentTask.id)) {
+        completedTaskIds.push(currentTask.id);
+        score = Math.min(20, completedTaskIds.length * 4);
+      }
+      updateHUD();
+      saveStudentRecord();
+      beep(784, 0.15);
+      setTimeout(() => beep(1046, 0.22), 140);
+      const msg = `Well done, ${studentName}! Task completed. Your score is ${score} out of 20.`;
+      showBanner(msg, true);
+      speakText(msg);
+    }
+
+    /* =========================================================================
+       5. FINAL SCORE OVER 20 & SCORE CERTIFICATE IMAGE DOWNLOAD (PNG)
+       ========================================================================= */
+    function openFinalScoreScreen() {
+      saveStudentRecord();
+      document.getElementById('final-student-name').textContent = studentName || 'Explorer';
+      document.getElementById('final-score').textContent = score;
+      document.getElementById('final-tasks-done').textContent = completedTaskIds.length;
+      document.getElementById('final-time-used').textContent = formatMMSS(TOTAL_SECONDS - secondsLeft);
+      document.getElementById('final-status-note').textContent =
+        secondsLeft <= 0
+          ? 'The 10-minute timer has ended. Download your score image below!'
+          : 'Your completed tasks and score out of 20 are ready to download as an image!';
+
+      const tbody = document.getElementById('records-tbody');
+      const records = loadRecords();
+      tbody.innerHTML = records.map(r => `
+        <tr>
+          <td>${escapeHtml(r.fullName)}</td>
+          <td>${r.tasksCompleted} / ${r.totalTasks}</td>
+          <td><b>${r.score} / 20</b></td>
+          <td>${r.timeUsedFormatted}</td>
+          <td>${escapeHtml(r.dateText)}</td>
+        </tr>
+      `).join('');
+
+      showScreen('screen-final');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    function downloadScoreImage() {
+      saveStudentRecord();
+      const nameVal = studentName || 'Student';
+      const timeUsed = formatMMSS(TOTAL_SECONDS - secondsLeft);
+      const dateStr = new Date().toLocaleString();
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 960;
+      canvas.height = 560;
+      const ctx = canvas.getContext('2d');
+
+      // Vibrant Grade 2 sky & meadow background
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      bgGrad.addColorStop(0, '#1d4ed8');
+      bgGrad.addColorStop(0.55, '#38bdf8');
+      bgGrad.addColorStop(1, '#86efac');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Decorative clouds
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.beginPath();
+      ctx.arc(150, 95, 36, 0, Math.PI * 2);
+      ctx.arc(185, 85, 44, 0, Math.PI * 2);
+      ctx.arc(222, 98, 32, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(770, 110, 32, 0, Math.PI * 2);
+      ctx.arc(805, 100, 40, 0, Math.PI * 2);
+      ctx.arc(840, 112, 30, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Main Score Card
+      ctx.fillStyle = '#ffffff';
+      drawRoundedRect(ctx, 48, 42, 864, 476, 32);
+      ctx.fill();
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = '#facc15';
+      ctx.stroke();
+
+      // Header Banner
+      ctx.fillStyle = '#1e3a8a';
+      drawRoundedRect(ctx, 76, 68, 808, 72, 20);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 32px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SEQUENCE QUEST – GRADE 2 SCORE CARD', 480, 114);
+
+      // Student Full Name
+      ctx.fillStyle = '#64748b';
+      ctx.font = '800 18px Nunito, sans-serif';
+      ctx.fillText('STUDENT FULL NAME', 480, 178);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 38px Fredoka, sans-serif';
+      ctx.fillText(nameVal, 480, 218);
+
+      // Score Box (Over 20)
+      ctx.fillStyle = '#fef9c3';
+      drawRoundedRect(ctx, 290, 238, 380, 104, 24);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#eab308';
+      ctx.stroke();
+
+      ctx.fillStyle = '#854d0e';
+      ctx.font = '900 16px Nunito, sans-serif';
+      ctx.fillText('TOTAL SCORE', 480, 265);
+
+      ctx.fillStyle = '#713f12';
+      ctx.font = '700 52px Fredoka, sans-serif';
+      ctx.fillText(`${score} / 20`, 480, 322);
+
+      // Two Sub-Stat Boxes: Tasks Completed & Time Used
+      ctx.fillStyle = '#dcfce7';
+      drawRoundedRect(ctx, 110, 362, 355, 86, 20);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#22c55e';
+      ctx.stroke();
+
+      ctx.fillStyle = '#15803d';
+      ctx.font = '900 15px Nunito, sans-serif';
+      ctx.fillText('TASKS COMPLETED', 287, 390);
+      ctx.fillStyle = '#14532d';
+      ctx.font = '700 30px Fredoka, sans-serif';
+      ctx.fillText(`${completedTaskIds.length} / ${TASKS.length}`, 287, 428);
+
+      ctx.fillStyle = '#e0f2fe';
+      drawRoundedRect(ctx, 495, 362, 355, 86, 20);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#0284c7';
+      ctx.stroke();
+
+      ctx.fillStyle = '#0369a1';
+      ctx.font = '900 15px Nunito, sans-serif';
+      ctx.fillText('TIME USED (10 MIN LIMIT)', 672, 390);
+      ctx.fillStyle = '#0c4a6e';
+      ctx.font = '700 30px Fredoka, sans-serif';
+      ctx.fillText(timeUsed, 672, 428);
+
+      // Footer Date
+      ctx.fillStyle = '#475569';
+      ctx.font = '800 16px Nunito, sans-serif';
+      ctx.fillText(`Completed on: ${dateStr}`, 480, 486);
+
+      const safeName = nameVal.replace(/[^a-z0-9_-]/gi, '_');
+      const dataUrl = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = `Sequence_Quest_Score_${safeName}.png`;
+      link.click();
+      beep(880, 0.16);
+    }
+
+    function startNewStudent() {
+      studentName = '';
+      completedTaskIds = [];
+      score = 0;
+      secondsLeft = TOTAL_SECONDS;
+      examFinished = false;
+      if (timerInterval) clearInterval(timerInterval);
+      document.getElementById('student-name-input').value = '';
+      updateHUD();
+      showScreen('screen-name');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('top-bot').innerHTML = botSVG(42, 1);
+      document.getElementById('hero-bot').innerHTML = botSVG(96, 1);
+      document.getElementById('final-bot').innerHTML = botSVG(84, 1);
+      updateHUD();
+    });
+  </script>
+</body>
+</html>
